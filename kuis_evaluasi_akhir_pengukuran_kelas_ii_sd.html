@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kuis Evaluasi Akhir Pengukuran - Matematika SD Kelas II</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Quicksand:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Fredoka', 'Quicksand', sans-serif;
+      user-select: none;
+      background: linear-gradient(135deg, #fef3c7 0%, #e0f2fe 50%, #fbcfe8 100%);
+      min-height: 100vh;
+    }
+    .bouncy {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .bouncy:hover {
+      transform: scale(1.04);
+    }
+    .bouncy:active {
+      transform: scale(0.95);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.88); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+  </style>
+</head>
+<body class="text-slate-800 pb-12 flex flex-col justify-between min-h-screen">
+
+  <!-- HEADER NAVBAR -->
+  <header class="bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 text-white shadow-md sticky top-0 z-50 border-b-4 border-amber-500">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <div class="bg-white text-amber-500 p-2 rounded-2xl shadow-md">
+          <span class="text-2xl">🏆</span>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black drop-shadow">Evaluasi Akhir Pengukuran</h1>
+          <p class="text-xs sm:text-sm font-bold text-amber-950/80">Matematika SD Kelas II (Fase A)</p>
+        </div>
+      </div>
+
+      <button id="soundToggleBtn" onclick="toggleSound()" class="bg-white/20 hover:bg-white/30 text-white font-black p-2.5 rounded-2xl transition border border-white/30 text-lg">
+        🔊
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-4xl mx-auto px-4 mt-6 flex-grow w-full">
+
+    <!-- 1. PETUNJUK AWAL (START SCREEN) -->
+    <section id="startCard" class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border-4 border-amber-300 text-center space-y-6 animate-pop">
+      <div class="w-20 h-20 bg-amber-100 rounded-3xl flex items-center justify-center text-4xl mx-auto shadow-inner text-amber-600">
+        📝
+      </div>
+      
+      <div>
+        <span class="bg-amber-100 text-amber-900 font-black text-xs px-3.5 py-1.5 rounded-full inline-block mb-2">
+          Submateri Unit 1 (Berat) & Unit 2 (Waktu)
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-black text-slate-800">Petunjuk Evaluasi Akhir</h2>
+        <p class="text-xs sm:text-sm font-bold text-slate-500 mt-1 max-w-md mx-auto">
+          Kerjakan 10 soal pilihan ganda berikut secara mandiri untuk menguji pemahamanmu tentang pengukuran berat dan waktu.
+        </p>
+      </div>
+
+      <!-- Info Badges Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left max-w-xl mx-auto text-xs sm:text-sm font-bold">
+        <div class="bg-amber-50 p-4 rounded-2xl border-2 border-amber-200 flex items-center gap-3">
+          <span class="text-3xl">⏱️</span>
+          <div>
+            <span class="block text-slate-400 text-[10px] uppercase font-black">Alokasi Waktu</span>
+            <span class="text-amber-900 font-extrabold">35 Menit (1 JP)</span>
+          </div>
+        </div>
+
+        <div class="bg-sky-50 p-4 rounded-2xl border-2 border-sky-200 flex items-center gap-3">
+          <span class="text-3xl">❓</span>
+          <div>
+            <span class="block text-slate-400 text-[10px] uppercase font-black">Jumlah Soal</span>
+            <span class="text-sky-900 font-extrabold">10 Pilihan Ganda</span>
+          </div>
+        </div>
+
+        <div class="bg-emerald-50 p-4 rounded-2xl border-2 border-emerald-200 flex items-center gap-3">
+          <span class="text-3xl">🎯</span>
+          <div>
+            <span class="block text-slate-400 text-[10px] uppercase font-black">Target KKTP</span>
+            <span class="text-emerald-900 font-extrabold">Nilai Minimal 70</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-2">
+        <button onclick="startQuiz()" class="bouncy bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:from-amber-600 hover:to-rose-600 text-white font-black text-sm sm:text-base px-10 py-4 rounded-2xl shadow-lg border-2 border-white">
+          Mulai Evaluasi Akhir Sekarang 🚀
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. QUIZ SCREEN -->
+    <section id="quizScreen" class="hidden space-y-5 animate-pop">
+      <!-- Status Bar -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border-2 border-slate-200 flex justify-between items-center flex-wrap gap-2">
+        <div class="flex items-center gap-2">
+          <span id="unitBadge" class="bg-amber-100 text-amber-900 font-black px-3 py-1 rounded-xl text-xs">
+            Unit 1: Berat Benda
+          </span>
+          <span id="quizProgressText" class="text-xs font-extrabold text-slate-600">
+            Soal 1 dari 10
+          </span>
+        </div>
+        
+        <div class="flex items-center gap-4">
+          <div class="text-rose-600 font-mono font-black text-sm bg-rose-50 px-3 py-1 rounded-xl border border-rose-200 flex items-center gap-1">
+            <span>⏱️</span> <span id="timerText">35:00</span>
+          </div>
+          <div class="flex items-center gap-1 font-black text-amber-600 text-sm">
+            <span>⭐ Skor:</span>
+            <span id="liveScore" class="text-base text-slate-800">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Question Card -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-amber-200 space-y-6">
+        <h3 id="questionText" class="text-base sm:text-xl font-black text-slate-800 leading-snug">
+          <!-- Text Soal -->
+        </h3>
+
+        <!-- Dynamic Visual Area -->
+        <div id="quizVisualBox" class="bg-amber-50/60 border-2 border-amber-200 rounded-3xl p-4 flex flex-col items-center justify-center min-h-[140px]">
+          <!-- Visual SVG / Graphics -->
+        </div>
+
+        <!-- Options Grid -->
+        <div id="optionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Option Buttons -->
+        </div>
+
+        <!-- Discussion Box -->
+        <div id="discussionBox" class="hidden bg-emerald-50 border-2 border-emerald-300 p-4 rounded-2xl text-slate-800 text-xs sm:text-sm font-semibold space-y-1 animate-pop">
+          <div class="flex items-center gap-1.5 font-black text-emerald-800 text-sm">
+            <span>💡 Pembahasan:</span>
+          </div>
+          <p id="discussionText" class="text-slate-700 font-bold leading-relaxed">
+            <!-- Text Pembahasan -->
+          </p>
+        </div>
+
+        <!-- Action Navigation -->
+        <div class="flex justify-end pt-2">
+          <button id="nextQuestionBtn" onclick="nextQuestion()" class="hidden bouncy bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs sm:text-sm px-6 py-3 rounded-2xl shadow transition flex items-center gap-1">
+            <span>Soal Berikutnya</span> ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. RESULT SCREEN -->
+    <section id="resultScreen" class="hidden animate-pop">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-amber-300 max-w-lg mx-auto text-center space-y-6">
+        <div id="resultEmoji" class="text-6xl animate-bounce">
+          🏆
+        </div>
+        <div>
+          <h2 id="resultTitle" class="text-2xl sm:text-3xl font-black text-slate-800">
+            Hasil Evaluasi Akhir
+          </h2>
+          <p id="resultSubtitle" class="text-xs sm:text-sm font-bold text-slate-500 mt-1">
+            Kamu telah menyelesaikan seluruh 10 soal evaluasi!
+          </p>
+        </div>
+
+        <!-- Final Score Card -->
+        <div class="bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 text-white p-6 rounded-3xl shadow-lg border-2 border-white">
+          <span class="text-xs font-black uppercase tracking-wider text-amber-100">Nilai Perolehan Akhir</span>
+          <div class="text-6xl font-black my-1" id="finalScoreDisplay">0</div>
+          <span id="kkmStatusBadge" class="text-xs font-bold px-3.5 py-1 rounded-full inline-block mt-1 shadow-sm">
+            Target Kelulusan: 70
+          </span>
+        </div>
+
+        <div id="resultDescription" class="text-xs sm:text-sm font-bold text-slate-600 leading-relaxed bg-amber-50 p-4 rounded-2xl border border-amber-200">
+          <!-- Pesan Deskripsi Status -->
+        </div>
+
+        <div class="flex justify-center pt-2">
+          <button onclick="resetQuiz()" class="bouncy bg-amber-500 hover:bg-amber-600 text-white font-black px-8 py-3.5 rounded-2xl shadow-lg transition">
+            🔄 Ulangi Evaluasi Akhir
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // --- 1. AUDIO SYNTHESIZER (Web Audio API) ---
+    let soundEnabled = true;
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'correct') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(659.25, audioCtx.currentTime + 0.1);
+          osc.frequency.exponentialRampToValueAtTime(783.99, audioCtx.currentTime + 0.2);
+          gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.35);
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(261.63, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(196.00, audioCtx.currentTime + 0.2);
+          gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.35);
+        } else if (type === 'win') {
+          [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.1);
+            g.gain.setValueAtTime(0.2, audioCtx.currentTime + i * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + i * 0.1 + 0.2);
+            o.start(audioCtx.currentTime + i * 0.1);
+            o.stop(audioCtx.currentTime + i * 0.1 + 0.2);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundToggleBtn').innerText = soundEnabled ? '🔊' : '🔇';
+    }
+
+    // --- 2. EVALUATION QUESTIONS DATA (10 SOAL EVALUASI AKHIR) ---
+    const evalQuestions = [
+      {
+        unit: "Unit 1: Berat Benda",
+        q: "1. Pada sebuah timbangan, sisi yang berisi buku turun dan sisi yang berisi pensil naik. Pernyataan yang benar adalah ....",
+        options: [
+          "Pensil lebih berat daripada buku.",
+          "Buku lebih ringan daripada pensil.",
+          "Buku lebih berat daripada pensil.",
+          "Buku dan pensil sama berat."
+        ],
+        correct: 2,
+        exp: "Sisi timbangan yang turun berisi benda yang lebih berat. Karena buku berada di sisi yang turun, maka buku lebih berat daripada pensil.",
+        visual: `
+          <svg viewBox="0 0 200 70" class="w-48 h-20">
+            <line x1="100" y1="35" x2="100" y2="65" stroke="#78350f" stroke-width="4"/>
+            <polygon points="90,65 110,65 100,55" fill="#78350f"/>
+            <line x1="30" y1="25" x2="170" y2="45" stroke="#0284c7" stroke-width="4"/>
+            <circle cx="30" cy="25" r="12" fill="#3b82f6"/>
+            <circle cx="170" cy="45" r="16" fill="#ef4444"/>
+            <text x="30" y="10" text-anchor="middle" font-size="8" font-weight="bold">Pensil (Naik)</text>
+            <text x="170" y="68" text-anchor="middle" font-size="8" font-weight="bold">Buku (Turun)</text>
+          </svg>
+        `
+      },
+      {
+        unit: "Unit 1: Berat Benda",
+        q: "2. Di antara benda-benda berikut, yang paling ringan adalah ....",
+        options: ["Batu", "Buku", "Botol berisi air", "Kapas"],
+        correct: 3,
+        exp: "Kapas sangat ringan jika dibandingkan dengan batu, buku, atau botol berisi air.",
+        visual: `<div class="flex gap-4 text-3xl">🪨 📚 🍾 🪶</div>`
+      },
+      {
+        unit: "Unit 1: Berat Benda",
+        q: "3. Jika kedua sisi timbangan sejajar (seimbang), berat benda di kedua sisi ....",
+        options: [
+          "Sisi kiri lebih berat",
+          "Sisi kanan lebih berat",
+          "Sama berat",
+          "Tidak dapat dibandingkan"
+        ],
+        correct: 2,
+        exp: "Keadaan timbangan yang sejajar (seimbang) menunjukkan bahwa berat benda di kedua sisi adalah sama berat.",
+        visual: `
+          <svg viewBox="0 0 200 50" class="w-48 h-14">
+            <line x1="100" y1="25" x2="100" y2="50" stroke="#78350f" stroke-width="4"/>
+            <line x1="30" y1="25" x2="170" y2="25" stroke="#0284c7" stroke-width="4"/>
+            <circle cx="30" cy="25" r="14" fill="#f59e0b"/>
+            <circle cx="170" cy="25" r="14" fill="#f59e0b"/>
+          </svg>
+        `
+      },
+      {
+        unit: "Unit 1: Berat Benda",
+        q: "4. Berat sebuah kotak pensil sama dengan 6 kelereng. Berat sebuah botol sama dengan 10 kelereng. Benda yang lebih ringan adalah ....",
+        options: ["Botol", "Kotak pensil", "Keduanya sama ringan", "Tidak dapat diketahui"],
+        correct: 1,
+        exp: "6 kelereng lebih sedikit daripada 10 kelereng. Jadi, kotak pensil lebih ringan daripada botol.",
+        visual: `<div class="text-xs font-bold bg-amber-100 p-2.5 rounded-xl text-amber-950">✏️ Kotak Pensil = 6 🔮 | 🍼 Botol = 10 🔮</div>`
+      },
+      {
+        unit: "Unit 1: Berat Benda",
+        q: "5. Jeruk seimbang dengan 5 kelereng, apel seimbang dengan 8 kelereng, dan seikat anggur seimbang dengan 3 kelereng. Urutan dari paling ringan ke paling berat adalah ....",
+        options: [
+          "Anggur, jeruk, apel",
+          "Apel, jeruk, anggur",
+          "Jeruk, anggur, apel",
+          "Anggur, apel, jeruk"
+        ],
+        correct: 0,
+        exp: "Urutkan banyak kelerengnya dari yang paling sedikit: 3 (anggur), 5 (jeruk), 8 (apel).",
+        visual: `<div class="text-xs font-bold bg-sky-100 p-2.5 rounded-xl text-sky-950">🍊 Jeruk (5) | 🍎 Apel (8) | 🍇 Anggur (3)</div>`
+      },
+      {
+        unit: "Unit 2: Mengenal Waktu",
+        q: "6. Jarum panjang menunjuk angka 12 dan jarum pendek menunjuk angka 5. Jam menunjukkan pukul ....",
+        options: ["1.00", "5.00", "6.00", "12.00"],
+        correct: 1,
+        exp: "Jarum pendek menunjuk angka 5 dan jarum panjang menunjuk angka 12, jadi waktu menunjukkan pukul 5.00.",
+        visual: `
+          <svg viewBox="0 0 100 100" class="w-24 h-24">
+            <circle cx="50" cy="50" r="45" fill="#ffffff" stroke="#f59e0b" stroke-width="4"/>
+            <text x="50" y="18" text-anchor="middle" font-size="9" font-weight="bold">12</text>
+            <text x="82" y="53" text-anchor="middle" font-size="9" font-weight="bold">3</text>
+            <text x="50" y="88" text-anchor="middle" font-size="9" font-weight="bold">6</text>
+            <text x="18" y="53" text-anchor="middle" font-size="9" font-weight="bold">9</text>
+            <circle cx="50" cy="50" r="3" fill="#78350f"/>
+            <line x1="50" y1="50" x2="50" y2="22" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+            <line x1="50" y1="50" x2="70" y2="65" stroke="#1e3a8a" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        unit: "Unit 2: Mengenal Waktu",
+        q: "7. Jam digital menunjukkan 07:00. Waktu itu dibaca ....",
+        options: ["Pukul 1", "Pukul 7", "Pukul 10", "Pukul 12"],
+        correct: 1,
+        exp: "Angka di sebelah kiri titik dua menunjukkan jam (7) dan menit 00 menunjukkan jam tepat, jadi dibaca pukul 7.",
+        visual: `<div class="bg-slate-900 text-emerald-400 font-mono text-3xl px-6 py-2 rounded-2xl border-2 border-slate-700 shadow-inner">07:00</div>`
+      },
+      {
+        unit: "Unit 2: Mengenal Waktu",
+        q: "8. Kegiatan yang biasa dilakukan pada pagi hari pukul 6.00 adalah ....",
+        options: [
+          "Tidur malam",
+          "Bangun tidur dan mandi",
+          "Makan malam",
+          "Melihat bintang"
+        ],
+        correct: 1,
+        exp: "Bangun tidur dan mandi biasa dilakukan pada pagi hari. Tidur, makan malam, dan melihat bintang dilakukan pada malam hari.",
+        visual: `<div class="text-4xl">🌅 🛁</div>`
+      },
+      {
+        unit: "Unit 2: Mengenal Waktu",
+        q: "9. Pada pukul 8 malam, kegiatan yang tepat dilakukan adalah ....",
+        options: [
+          "Berangkat sekolah",
+          "Bermain layang-layang",
+          "Belajar dan bersiap tidur",
+          "Makan siang"
+        ],
+        correct: 2,
+        exp: "Pukul 8 malam adalah waktu malam hari, saat kita mengulang pelajaran dan bersiap untuk tidur.",
+        visual: `<div class="text-4xl">🌙 📖</div>`
+      },
+      {
+        unit: "Unit 2: Mengenal Waktu",
+        q: "10. Kegiatan yang membutuhkan waktu paling lama adalah ....",
+        options: [
+          "Mengedipkan mata",
+          "Bertepuk tangan satu kali",
+          "Tidur malam",
+          "Bersin"
+        ],
+        correct: 2,
+        exp: "Tidur malam memerlukan waktu berjam-jam (paling lama), sedangkan kegiatan lain selesai dalam hitungan detik.",
+        visual: `<div class="text-4xl">⏳ 😴</div>`
+      }
+    ];
+
+    // --- 3. STATE APP ---
+    let currentQIndex = 0;
+    let quizScore = 0;
+    let isAnswered = false;
+    let timerInterval = null;
+    let timeLeft = 35 * 60;
+
+    function startQuiz() {
+      document.getElementById('startCard').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('quizScreen').classList.remove('hidden');
+
+      currentQIndex = 0;
+      quizScore = 0;
+      timeLeft = 35 * 60;
+
+      startTimer();
+      renderQuestion();
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        const m = Math.floor(timeLeft / 60);
+        const s = timeLeft % 60;
+        document.getElementById('timerText').innerText = 
+          `${m < 10 ? '0' + m : m}:${s < 10 ? '0' + s : s}`;
+
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          finishQuiz();
+        }
+      }, 1000);
+    }
+
+    function renderQuestion() {
+      const q = evalQuestions[currentQIndex];
+      isAnswered = false;
+
+      document.getElementById('unitBadge').innerText = q.unit;
+      document.getElementById('quizProgressText').innerText = `Soal ${currentQIndex + 1} dari ${evalQuestions.length}`;
+      document.getElementById('liveScore').innerText = quizScore;
+      document.getElementById('questionText').innerText = q.q;
+      document.getElementById('quizVisualBox').innerHTML = q.visual;
+      document.getElementById('discussionBox').classList.add('hidden');
+      document.getElementById('nextQuestionBtn').classList.add('hidden');
+
+      const grid = document.getElementById('optionsGrid');
+      grid.innerHTML = '';
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.id = `opt-btn-${idx}`;
+        btn.onclick = () => selectOption(idx);
+        btn.className = "bouncy p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-700 hover:border-amber-400 font-bold text-left text-xs sm:text-sm transition flex items-center gap-3";
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-xl bg-white border border-slate-300 flex items-center justify-center font-black text-xs shrink-0">${String.fromCharCode(65 + idx)}</span>
+          <span>${opt}</span>
+        `;
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectOption(chosenIdx) {
+      if (isAnswered) return;
+      isAnswered = true;
+
+      const q = evalQuestions[currentQIndex];
+      const isCorrect = chosenIdx === q.correct;
+
+      if (isCorrect) {
+        playSound('correct');
+        quizScore += 10;
+        document.getElementById('liveScore').innerText = quizScore;
+      } else {
+        playSound('wrong');
+      }
+
+      q.options.forEach((_, i) => {
+        const btn = document.getElementById(`opt-btn-${i}`);
+        btn.disabled = true;
+        if (i === q.correct) {
+          btn.className = "p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-100 text-emerald-950 font-black text-left text-xs sm:text-sm transition flex items-center justify-between";
+          btn.innerHTML += `<span>✅</span>`;
+        } else if (i === chosenIdx && !isCorrect) {
+          btn.className = "p-4 rounded-2xl border-2 border-rose-400 bg-rose-100 text-rose-950 font-bold text-left text-xs sm:text-sm transition flex items-center justify-between";
+          btn.innerHTML += `<span>❌</span>`;
+        }
+      });
+
+      document.getElementById('discussionText').innerText = q.exp;
+      document.getElementById('discussionBox').classList.remove('hidden');
+
+      const nextBtn = document.getElementById('nextQuestionBtn');
+      nextBtn.classList.remove('hidden');
+      if (currentQIndex === evalQuestions.length - 1) {
+        nextBtn.innerHTML = `<span>Lihat Hasil Akhir</span> 🏆`;
+      }
+    }
+
+    function nextQuestion() {
+      if (currentQIndex < evalQuestions.length - 1) {
+        currentQIndex++;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz() {
+      clearInterval(timerInterval);
+      document.getElementById('quizScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.remove('hidden');
+
+      document.getElementById('finalScoreDisplay').innerText = quizScore;
+
+      const emoji = document.getElementById('resultEmoji');
+      const title = document.getElementById('resultTitle');
+      const subtitle = document.getElementById('resultSubtitle');
+      const kkmBadge = document.getElementById('kkmStatusBadge');
+      const desc = document.getElementById('resultDescription');
+
+      if (quizScore >= 70) {
+        playSound('win');
+        if (window.confetti) window.confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+        
+        emoji.innerText = "🏆🌟";
+        title.innerText = "SELAMAT! KAMU TUNTAS";
+        subtitle.innerText = "Hebat sekali! Kamu telah menguasai submateri berat dan waktu.";
+        kkmBadge.className = "text-xs font-bold bg-emerald-500 text-white px-3.5 py-1 rounded-full inline-block mt-1 shadow-sm";
+        kkmBadge.innerText = "TUNTAS (Nilai ≥ 70)";
+        desc.innerText = "Hasil belajarmu sangat baik! Kamu dapat membaca timbangan dan jam dengan akurat.";
+      } else {
+        playSound('wrong');
+        
+        emoji.innerText = "📚💪";
+        title.innerText = "BELUM TUNTAS";
+        subtitle.innerText = "Nilaimu belum mencapai target kriteria minimal (70).";
+        kkmBadge.className = "text-xs font-bold bg-rose-500 text-white px-3.5 py-1 rounded-full inline-block mt-1 shadow-sm";
+        kkmBadge.innerText = "BELUM TUNTAS (Nilai < 70)";
+        desc.innerText = "Jangan berkecil hati! Silakan pelajari kembali materi pada e-modul Unit 1 dan Unit 2, lalu coba evaluasi lagi ya.";
+      }
+    }
+
+    function resetQuiz() {
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('startCard').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
